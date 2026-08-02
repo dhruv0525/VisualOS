@@ -1,0 +1,13 @@
+{
+  "name": "visualos-visualizer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "VisualOS Visualizer - desktop application for real-time kernel event visualization and replay. Placeholder package manifest; no implementation yet.",
+  "main": "src/app/App.tsx",
+  "scripts": {
+    "dev": "echo TODO: implement visualizer dev server",
+    "build": "echo TODO: implement visualizer build",
+    "test": "echo TODO: implement visualizer tests"
+  },
+  "license": "MIT"
+}

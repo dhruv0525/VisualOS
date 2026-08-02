@@ -1,0 +1,12 @@
+{
+  "name": "visualos-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "VisualOS Bridge - transports, decodes, and records kernel events. Placeholder package manifest; no implementation yet.",
+  "main": "index.ts",
+  "scripts": {
+    "build": "echo TODO: implement bridge build",
+    "test": "echo TODO: implement bridge tests"
+  },
+  "license": "MIT"
+}
