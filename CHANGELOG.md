@@ -2,16 +2,29 @@
 
 All notable changes to VisualOS will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/),
-and this project adheres to milestone-based versioning as defined in ROADMAP.md.
+The format follows Keep a Changelog.
+
+---
 
 ## [Unreleased]
 
 ### Added
-- TODO: populate as milestones close.
+
+- VGA text-mode console driver
+- Kernel panic subsystem
+- Multiboot2-compliant boot pipeline
+- Linker script
+- GRUB integration
+- Bootable ISO generation
+- QEMU boot support
+- Top-level build system
 
 ### Changed
-- TODO
+
+- Refactored kernel console output through the VGA driver.
+- Separated the Multiboot2 header into a dedicated assembly module.
 
 ### Fixed
-- TODO
+
+- Correct Multiboot2 header placement.
+- Boot pipeline organization.

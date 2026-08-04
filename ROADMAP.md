@@ -1,18 +1,66 @@
 # VisualOS Roadmap
 
-## Purpose
+## Completed
 
-Tracks the phased engineering roadmap (Milestones M0-M7) and the Version 1.0 / 1.5 / 2.0 / Future Research split, as finalized in Architecture v1.0 and Addendum v1.1.
+| Milestone | Status |
+|-----------|--------|
+| M0-A1 Toolchain Setup | ✅ |
+| M0-A2 Boot Pipeline | ✅ |
+| M0-A3 VGA Text Driver | ✅ |
+| M1 Panic Subsystem | ✅ |
 
-## Expected Future Contents
+---
 
-- Milestone table (M0-M7) with themes and target demoable end-states
-- Version split: V1.0, V1.5, V2.0, Future Research
-- Explicit list of features intentionally deferred past V2.0
-- Links to docs/milestones/ for per-milestone detail
+## Upcoming
 
-## TODO
+### M1
 
-- [ ] Populate milestone table from the finalized Engineering Execution Plan
-- [ ] Link each milestone to its GitHub Milestone
-- [ ] Keep in sync with CHANGELOG.md as milestones close
+- Kernel runtime library
+- String library
+- printf
+- Serial driver
+
+### M2
+
+- Interrupt Manager
+- GDT
+- IDT
+- Timer
+
+### M3
+
+- Physical Memory Manager
+- Virtual Memory Manager
+- Paging
+- Heap
+
+### M4
+
+- Process Management
+- Context Switching
+- Scheduler
+
+### M5
+
+- System Calls
+- ELF Loader
+
+### M6
+
+- Event Transport
+- Bridge Integration
+- Recording
+
+### M7
+
+- Visualizer MVP
+- Replay Engine
+- Interactive Timeline
+
+---
+
+Detailed milestone documentation will be maintained under:
+
+```
+docs/milestones/
+```

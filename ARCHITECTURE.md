@@ -1,18 +1,106 @@
-# VisualOS Architecture (Summary)
+# VisualOS Architecture
 
-## Purpose
+## Overview
 
-Root-level summary and entry point into the full architecture documentation set. Points to the authoritative documents rather than duplicating them.
+VisualOS consists of three major components:
 
-## Expected Future Contents
+```
+          +----------------------+
+          |     Visualizer       |
+          | React + TypeScript   |
+          +----------▲-----------+
+                     │
+              Event Stream
+                     │
+          +----------▲-----------+
+          |       Bridge         |
+          | Encoding / Metrics   |
+          +----------▲-----------+
+                     │
+             Serial Transport
+                     │
+          +----------▲-----------+
+          |        Kernel        |
+          |      VisualOS        |
+          +----------------------+
+```
 
-- High-level diagram: Kernel / Bridge / Visualizer / one-way event flow
-- Links to docs/architecture/overview.md, memory-model.md, scheduler-design.md, event-protocol.md
-- Link to docs/architecture/Architecture-v1.1-Addendum.md
-- Link to docs/ADR/ for individual architecture decisions
+The kernel emits runtime events.
 
-## TODO
+The bridge transports, records, and decodes those events.
 
-- [ ] Summarize the approved Architecture v1.0 here
-- [ ] Summarize the approved Addendum v1.1 here
-- [ ] Keep this file as a pointer, not a duplicate, of docs/architecture/
+The visualizer presents them as interactive animations and replay sessions.
+
+---
+
+# Current Kernel Architecture
+
+```
+GRUB
+    │
+    ▼
+Multiboot2 Header
+    │
+    ▼
+boot.asm
+    │
+    ▼
+kernel_main()
+    │
+    ▼
+Drivers
+├── VGA Console
+└── Panic Handler
+```
+
+---
+
+# Implemented Components
+
+## Boot
+
+- Multiboot2
+- GRUB
+- Linker Script
+- Kernel Entry
+
+## Drivers
+
+- VGA Text Console
+
+## Diagnostics
+
+- Kernel Panic
+
+---
+
+# Planned Components
+
+- Interrupt Manager
+- Physical Memory Manager
+- Virtual Memory Manager
+- Heap Allocator
+- Scheduler
+- Processes
+- System Calls
+- Event Recorder
+- Filesystem
+- Visualizer Bridge
+
+---
+
+# Detailed Documentation
+
+See:
+
+- `docs/architecture/overview.md`
+- `docs/architecture/memory-model.md`
+- `docs/architecture/scheduler-design.md`
+- `docs/architecture/event-protocol.md`
+- `docs/architecture/Architecture-v1.1-Addendum.md`
+
+Architecture decisions are documented under:
+
+```
+docs/ADR/
+```
