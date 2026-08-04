@@ -3,25 +3,26 @@
  * VisualOS - panic.h
  *
  * Purpose:
- *   Declares the kernel panic API.
+ *   Public interface for kernel panic handling.
  *
  * Responsibility:
- *   Defines the panic() entry point for unrecoverable errors.
+ *   Provides the panic() entry point for unrecoverable
+ *   kernel errors.
  *
  * Milestone:
  *   M1 - Core Kernel Foundations
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - (none yet)
- *
- * Author:
- *   TBD
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#ifndef VISUALOS_PANIC_H
+#define VISUALOS_PANIC_H
+
+/*
+ * Stops kernel execution after displaying
+ * a fatal error message.
+ *
+ * This function never returns.
  */
+__attribute__((noreturn))
+void panic(const char* message);
+
+#endif

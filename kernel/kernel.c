@@ -12,15 +12,8 @@
  */
 
 #include "drivers/vga_text.h"
-
+#include "diagnostics/panic.h"
 void kernel_main(void)
 {
-    vga_initialize();
-
-    vga_write_string("Hello, VisualOS!");
-
-    while (1)
-    {
-        __asm__ volatile ("hlt");
-    }
+    panic("Testing panic subsystem.");
 }
