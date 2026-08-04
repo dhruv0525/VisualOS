@@ -1,24 +1,39 @@
 ; SPDX-License-Identifier: MIT
 ;
-; VisualOS - multiboot_header.asm
+; VisualOS
 ;
+; File: multiboot_header.asm
 ; Purpose:
-;   Multiboot-compliant header.
-;
-; Responsibility:
-;   Marks the kernel image as bootable by GRUB/QEMU.
+;     Multiboot2 header recognized by GRUB.
 ;
 ; Milestone:
-;   M0 - Toolchain and Bring-up
-;
-; Related GitHub Issue:
-;   TODO: link issue (e.g. #123)
-;
-; Dependencies:
-;   - (none yet)
-;
-; Author:
-;   TBD
-;
-; NOTE: This file is an intentionally empty placeholder.
-; No implementation has been added yet.
+;     M0-A2
+
+section .multiboot
+align 8
+
+MB2_MAGIC    equ 0xE85250D6
+MB2_ARCH     equ 0
+MB2_LENGTH   equ header_end - header_start
+MB2_CHECKSUM equ -(MB2_MAGIC + MB2_ARCH + MB2_LENGTH)
+
+header_start:
+
+    ; Multiboot2 magic number
+    dd MB2_MAGIC
+
+    ; Architecture (0 = i386)
+    dd MB2_ARCH
+
+    ; Total header length
+    dd MB2_LENGTH
+
+    ; Checksum
+    dd MB2_CHECKSUM
+
+    ; Required end tag
+    dw 0
+    dw 0
+    dd 8
+
+header_end:

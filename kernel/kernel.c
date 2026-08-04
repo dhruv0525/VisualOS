@@ -1,27 +1,34 @@
-/* SPDX-License-Identifier: MIT
+/*
+ * SPDX-License-Identifier: MIT
  *
- * VisualOS - kernel.c
+ * VisualOS
  *
+ * File: kernel.c
  * Purpose:
- *   Kernel entry point (kmain).
- *
- * Responsibility:
- *   Orchestrates subsystem initialization order at boot.
+ *   Entry point of the VisualOS kernel after boot.
  *
  * Milestone:
- *   M0 - Toolchain and Bring-up
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - kernel/include/kernel.h
- *
- * Author:
- *   TBD
+ *   M0-A2
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
- */
+#include <stdint.h>
+
+/* VGA text buffer starts at physical address 0xB8000 */
+static volatile uint16_t* const VGA_BUFFER = (uint16_t*)0xB8000;
+
+static const uint8_t VGA_COLOR = 0x0F; /* White on black */
+
+void kernel_main(void)
+{
+    const char* message = "Hello, VisualOS!";
+
+    for (uint32_t i = 0; message[i] != '\0'; ++i)
+    {
+        VGA_BUFFER[i] = ((uint16_t)VGA_COLOR << 8) | message[i];
+    }
+
+    while (1)
+    {
+        __asm__ volatile ("hlt");
+    }
+}

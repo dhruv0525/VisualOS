@@ -1,24 +1,46 @@
 /* SPDX-License-Identifier: MIT
  *
- * VisualOS - kernel/linker.ld
+ * VisualOS
  *
+ * File: linker.ld
  * Purpose:
- *   Linker script controlling the kernel's memory layout and entry point.
+ *   Defines the memory layout of the VisualOS kernel.
  *
- * Responsibility:
- *   Defines the higher-half virtual load address and section layout.
+ * Responsibilities:
+ *   - Places the Multiboot2 header where GRUB can find it.
+ *   - Defines the layout of executable and data sections.
+ *   - Sets the kernel entry point.
  *
  * Milestone:
- *   M0 - Toolchain and Bring-up
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - kernel/boot/boot.asm
- *
- * Author:
- *   TBD
+ *   M0-A2
  */
 
-/* NOTE: This linker script is an intentionally empty placeholder. */
+ENTRY(_start)
+
+SECTIONS
+{
+    /* Load kernel at physical address 1 MiB */
+    . = 1M;
+
+    .text ALIGN(4K) :
+    {
+        *(.multiboot)
+        *(.text*)
+    }
+
+    .rodata ALIGN(4K) :
+    {
+        *(.rodata*)
+    }
+
+    .data ALIGN(4K) :
+    {
+        *(.data*)
+    }
+
+    .bss ALIGN(4K) :
+    {
+        *(COMMON)
+        *(.bss*)
+    }
+}
