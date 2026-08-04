@@ -12,22 +12,22 @@
 #   - Link the final kernel ELF
 #
 # Milestone:
-#   M0-A2
+#   M0-A3
 
 ###############################################################################
 # Toolchain
 ###############################################################################
 
-CC      := i686-elf-gcc
-LD      := i686-elf-gcc
-AS      := nasm
+CC := i686-elf-gcc
+LD := i686-elf-gcc
+AS := nasm
 
 ###############################################################################
 # Directories
 ###############################################################################
 
 BUILD_DIR := build
-OBJ_DIR   := $(BUILD_DIR)/obj
+OBJ_DIR := $(BUILD_DIR)/obj
 
 ###############################################################################
 # Files
@@ -36,22 +36,24 @@ OBJ_DIR   := $(BUILD_DIR)/obj
 LINKER_SCRIPT := linker.ld
 
 ASM_SOURCES := \
-    boot/boot.asm \
-    boot/multiboot_header.asm
+	boot/boot.asm \
+	boot/multiboot_header.asm
 
 C_SOURCES := \
-    kernel.c
+	kernel.c \
+	drivers/vga_text.c
 
 ASM_OBJECTS := \
-    $(OBJ_DIR)/boot.o \
-    $(OBJ_DIR)/multiboot_header.o
+	$(OBJ_DIR)/boot.o \
+	$(OBJ_DIR)/multiboot_header.o
 
 C_OBJECTS := \
-    $(OBJ_DIR)/kernel.o
+	$(OBJ_DIR)/kernel.o \
+	$(OBJ_DIR)/vga_text.o
 
 OBJECTS := \
-    $(ASM_OBJECTS) \
-    $(C_OBJECTS)
+	$(ASM_OBJECTS) \
+	$(C_OBJECTS)
 
 TARGET := $(BUILD_DIR)/kernel.elf
 
@@ -60,23 +62,23 @@ TARGET := $(BUILD_DIR)/kernel.elf
 ###############################################################################
 
 CFLAGS := \
-    -std=gnu11 \
-    -ffreestanding \
-    -O2 \
-    -Wall \
-    -Wextra \
-    -fno-stack-protector \
-    -fno-pic \
-    -m32
+	-std=gnu11 \
+	-ffreestanding \
+	-O2 \
+	-Wall \
+	-Wextra \
+	-fno-stack-protector \
+	-fno-pic \
+	-m32
 
 LDFLAGS := \
-    -T $(LINKER_SCRIPT) \
-    -ffreestanding \
-    -nostdlib \
-    -lgcc
+	-T $(LINKER_SCRIPT) \
+	-ffreestanding \
+	-nostdlib \
+	-lgcc
 
 NASMFLAGS := \
-    -f elf32
+	-f elf32
 
 ###############################################################################
 # Targets
@@ -99,6 +101,10 @@ $(TARGET): $(OBJECTS)
 ###############################################################################
 
 $(OBJ_DIR)/kernel.o: kernel.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/vga_text.o: drivers/vga_text.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
