@@ -53,6 +53,11 @@ C_SOURCES := \
 	drivers/timer.c \
 	diagnostics/panic.c \
 	interrupts/interrupt_manager.c \
+	memory/pmm.c \
+	memory/paging.c \
+	memory/vmm.c \
+	memory/heap.c \
+	memory/page_fault.c \
 	arch/x86/gdt.c \
 	arch/x86/idt.c \
 	arch/x86/isr.c \
@@ -78,6 +83,11 @@ C_OBJECTS := \
 	$(OBJ_DIR)/timer.o \
 	$(OBJ_DIR)/panic.o \
 	$(OBJ_DIR)/interrupt_manager.o \
+	$(OBJ_DIR)/pmm.o \
+	$(OBJ_DIR)/paging.o \
+	$(OBJ_DIR)/vmm.o \
+	$(OBJ_DIR)/heap.o \
+	$(OBJ_DIR)/page_fault.o \
 	$(OBJ_DIR)/gdt.o \
 	$(OBJ_DIR)/idt.o \
 	$(OBJ_DIR)/isr.o \
@@ -155,6 +165,26 @@ $(OBJ_DIR)/timer.o: drivers/timer.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/interrupt_manager.o: interrupts/interrupt_manager.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/pmm.o: memory/pmm.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/paging.o: memory/paging.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/vmm.o: memory/vmm.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/heap.o: memory/heap.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/page_fault.o: memory/page_fault.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 

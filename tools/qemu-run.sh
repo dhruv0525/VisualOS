@@ -37,4 +37,5 @@ qemu-system-i386 \
     -cdrom "${ISO}" \
     -serial stdio \
     -no-reboot \
-    -no-shutdown
+    -display cocoa,zoom-to-fit=on \
+    -full-screen

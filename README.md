@@ -30,22 +30,34 @@ VisualOS is currently in early kernel bring-up.
 - ✅ 8259 PIC remap / masking / EOI
 - ✅ Architecture-independent interrupt manager
 - ✅ PIT timer (100 Hz tick counter)
+- ✅ Physical memory manager (bitmap frame allocator + Multiboot2 memory map)
+- ✅ x86 paging (4 KiB identity map over usable RAM and the low 1 MiB)
+- ✅ Virtual memory manager (region and anonymous mapping APIs)
+- ✅ Kernel heap (first-fit `kmalloc`/`kfree` with coalescing)
+- ✅ Page fault handler (CR2/error-code diagnostics)
+- ✅ Host-compiled PMM/heap unit tests (`kernel/tests/`)
 
 Current kernel output (VGA console and serial):
 
 ```
-VisualOS booting (M2)
-runtime: strlen("VisualOS M2") = 11
+VisualOS booting (M3)
+runtime: strlen("VisualOS M3") = 11
 GDT initialized
 IDT initialized
 PIC initialized (IRQ0 unmasked)
 Timer initialized: 100 Hz
+PMM initialized: 130559 KiB usable (32438 frames free)
+Paging built: 2 regions identity-mapped
+Paging enabled (VGA window at 0xb8000)
+Heap initialized: 1024 KiB at 0x80000000 backed by frame 0x14b000
 Enabling interrupts
 timer: ticks=101
 timer: ticks=201
 timer: ticks=301
 timer: ticks=401
 timer: ticks=501
+Heap verified: kmalloc/kfree 8 blocks (1048576 bytes free)
+Memory verified: 32148 frames free after heap
 Timer verified: 501 total ticks
 System idle
 ```
@@ -145,6 +157,7 @@ docs/architecture/
 | M1 Runtime Library + printf | ✅ |
 | M1 Serial Driver | ✅ |
 | M2 Interrupts + Timer | ✅ |
+| M3 Memory Management | ✅ |
 
 ---
 

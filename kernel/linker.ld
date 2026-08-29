@@ -22,6 +22,10 @@ SECTIONS
     /* Load kernel at physical address 1 MiB */
     . = 1M;
 
+    /* Physical bounds of the kernel image, used by the PMM
+     * to reserve the code/data as it initializes. */
+    _kernel_start = .;
+
     .text ALIGN(4K) :
     {
         *(.multiboot)
@@ -43,4 +47,6 @@ SECTIONS
         *(COMMON)
         *(.bss*)
     }
+
+    _kernel_end = .;
 }

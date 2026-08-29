@@ -21,6 +21,7 @@
 #include "../../diagnostics/panic.h"
 #include "../../interrupts/interrupt_manager.h"
 #include "../../lib/printf.h"
+#include "../../memory/page_fault.h"
 #include "pic.h"
 
 /*
@@ -33,6 +34,11 @@ void isr_handler(struct interrupt_frame* frame)
 {
     if (frame->int_no < 32)
     {
+        if (frame->int_no == 14)
+        {
+            page_fault_handle(frame);
+        }
+
         kprintf(
             "Unhandled CPU exception: vector=%u error=%u\n",
             frame->int_no,

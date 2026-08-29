@@ -6,22 +6,32 @@
  *   Declares the page fault handler API.
  *
  * Responsibility:
- *   Defines registration for the ISR14 handler.
+ *   Defines the ISR14 entry point that decodes CR2 and the error code
+ *   into a diagnostic before panicking.
  *
  * Milestone:
- *   M2 - Memory Management
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - (none yet)
- *
- * Author:
- *   TBD
+ *   M3 - Memory Management
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#ifndef VISUALOS_PAGE_FAULT_H
+#define VISUALOS_PAGE_FAULT_H
+
+/*
+ * Opaque machine-level interrupt frame carried by every ISR.
+ * The full definition lives in arch/x86/isr.h.
  */
+struct interrupt_frame;
+
+/*
+ * Handler for CPU exception 14 (page fault).
+ *
+ * Decodes the faulting address (CR2) and the error code, prints a
+ * diagnostic, and panics. This function never returns.
+ *
+ * The interrupt frame keeps the arch/x86 register layout out of the
+ * public API; the definition lives in arch/x86/isr.h.
+ */
+__attribute__((noreturn))
+void page_fault_handle(struct interrupt_frame* frame);
+
+#endif

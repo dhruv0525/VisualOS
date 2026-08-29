@@ -15,21 +15,14 @@
 | M2 GDT + IDT (x86) | ✅ |
 | M2 PIC + ISR dispatch | ✅ |
 | M2 PIT Timer | ✅ |
+| M3 Physical Memory Manager | ✅ |
+| M3 Paging | ✅ |
+| M3 Virtual Memory Manager | ✅ |
+| M3 Heap | ✅ |
 
 ---
 
 ## Upcoming
-
-### M2
-
-- *(complete)*
-
-### M3
-
-- Physical Memory Manager
-- Virtual Memory Manager
-- Paging
-- Heap
 
 ### M4
 
