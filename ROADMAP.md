@@ -8,6 +8,9 @@
 | M0-A2 Boot Pipeline | ✅ |
 | M0-A3 VGA Text Driver | ✅ |
 | M1 Panic Subsystem | ✅ |
+| M1 Runtime Library (string.h/string.c) | ✅ |
+| M1 printf (kprintf) | ✅ |
+| M1 Serial Driver | ✅ |
 
 ---
 
@@ -15,10 +18,7 @@
 
 ### M1
 
-- Kernel runtime library
-- String library
-- printf
-- Serial driver
+- *(complete)*
 
 ### M2
 

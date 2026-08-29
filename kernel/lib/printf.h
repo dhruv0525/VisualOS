@@ -3,25 +3,35 @@
  * VisualOS - printf.h
  *
  * Purpose:
- *   Declares the minimal kernel printf API.
+ *   Public API for the kernel formatting facility.
  *
  * Responsibility:
- *   Defines kprintf() interface for console/serial output.
+ *   Declares kprintf(), which emits formatted output to the
+ *   console and serial drivers.
  *
  * Milestone:
  *   M1 - Core Kernel Foundations
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - (none yet)
- *
- * Author:
- *   TBD
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#ifndef VISUALOS_PRINTF_H
+#define VISUALOS_PRINTF_H
+
+/*
+ * Formats and prints a message to the VGA console and serial port.
+ *
+ * Supported conversions:
+ *   %c  character
+ *   %s  null-terminated string
+ *   %d  signed decimal integer
+ *   %i  signed decimal integer
+ *   %u  unsigned decimal integer
+ *   %x  unsigned hexadecimal (lowercase)
+ *   %X  unsigned hexadecimal (uppercase)
+ *   %p  pointer (0x-prefixed hexadecimal)
+ *   %%  literal percent sign
+ *
+ * Unsupported conversion specifiers are printed verbatim.
  */
+void kprintf(const char* fmt, ...);
+
+#endif

@@ -22,16 +22,18 @@ VisualOS is currently in early kernel bring-up.
 - ✅ QEMU boot support
 - ✅ VGA text-mode driver
 - ✅ Kernel panic subsystem
+- ✅ Runtime library (memory/string helpers)
+- ✅ `kprintf` formatting
+- ✅ UART 16550 serial driver
 
-Current kernel output:
+Current kernel output (VGA console and serial):
 
 ```
-VISUALOS KERNEL PANIC
-
-Reason:
-Testing panic subsystem.
-
-System halted.
+VisualOS boot: runtime library, printf, serial
+strlen("VisualOS M1") = 11
+format: hex=cafe signed=-1234 unsigned=4000000000 char=K
+pointer: 0x100020
+ready.
 ```
 
 ---
@@ -89,10 +91,16 @@ Build the project:
 ./tools/build.sh
 ```
 
-Run in QEMU:
+Run in QEMU (serial redirected to stdout):
 
 ```bash
-qemu-system-i386 -cdrom build/VisualOS.iso
+qemu-system-i386 -cdrom build/VisualOS.iso -serial stdio
+```
+
+or use the included script:
+
+```bash
+./tools/qemu-run.sh
 ```
 
 ---
@@ -120,6 +128,8 @@ docs/architecture/
 | M0-A2 Boot Pipeline | ✅ |
 | M0-A3 VGA Console Driver | ✅ |
 | M1 Panic Subsystem | ✅ |
+| M1 Runtime Library + printf | ✅ |
+| M1 Serial Driver | ✅ |
 
 ---
 

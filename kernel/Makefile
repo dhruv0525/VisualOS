@@ -46,7 +46,10 @@ ASM_SOURCES := \
 C_SOURCES := \
 	kernel.c \
 	drivers/vga_text.c \
-	diagnostics/panic.c
+	drivers/serial.c \
+	diagnostics/panic.c \
+	lib/string.c \
+	lib/printf.c
 
 ###############################################################################
 # Object Files
@@ -59,7 +62,10 @@ ASM_OBJECTS := \
 C_OBJECTS := \
 	$(OBJ_DIR)/kernel.o \
 	$(OBJ_DIR)/vga_text.o \
-	$(OBJ_DIR)/panic.o
+	$(OBJ_DIR)/serial.o \
+	$(OBJ_DIR)/panic.o \
+	$(OBJ_DIR)/string.o \
+	$(OBJ_DIR)/printf.o
 
 OBJECTS := \
 	$(ASM_OBJECTS) \
@@ -119,6 +125,18 @@ $(OBJ_DIR)/kernel.o: kernel.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/vga_text.o: drivers/vga_text.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/serial.o: drivers/serial.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/string.o: lib/string.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -fno-builtin-memcpy -fno-builtin-memset -c $< -o $@
+
+$(OBJ_DIR)/printf.o: lib/printf.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 

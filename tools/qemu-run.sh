@@ -7,21 +7,34 @@
 #   Launches the built kernel image in QEMU with correct flags.
 #
 # Responsibility:
-#   Configure serial redirection, disable auto-reboot, and boot the image.
+#   Redirect the serial port to stdout, disable auto-reboot on
+#   triple-fault, and boot the VisualOS ISO.
 #
 # Milestone:
-#   M0 - Toolchain and Bring-up
-#
-# Related GitHub Issue:
-#   TODO: link issue (e.g. #123)
+#   M1 - Core Kernel Foundations
 #
 # Dependencies:
 #   - tools/build.sh
-#
-# Author:
-#   TBD
-#
-# NOTE: This script is an intentionally empty placeholder. No run logic yet.
+#   - qemu-system-i386
 
 set -euo pipefail
-echo "TODO: implement QEMU launch (see related GitHub issue)."
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+ISO="${ROOT_DIR}/build/VisualOS.iso"
+
+if [[ ! -f "${ISO}" ]]; then
+    echo "Error: ${ISO} not found. Run ./tools/build.sh first." >&2
+    exit 1
+fi
+
+if ! command -v qemu-system-i386 >/dev/null 2>&1; then
+    echo "Error: qemu-system-i386 not found." >&2
+    exit 1
+fi
+
+qemu-system-i386 \
+    -cdrom "${ISO}" \
+    -serial stdio \
+    -no-reboot \
+    -no-shutdown
