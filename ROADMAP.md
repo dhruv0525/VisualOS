@@ -11,21 +11,18 @@
 | M1 Runtime Library (string.h/string.c) | ✅ |
 | M1 printf (kprintf) | ✅ |
 | M1 Serial Driver | ✅ |
+| M2 Interrupt Manager | ✅ |
+| M2 GDT + IDT (x86) | ✅ |
+| M2 PIC + ISR dispatch | ✅ |
+| M2 PIT Timer | ✅ |
 
 ---
 
 ## Upcoming
 
-### M1
-
-- *(complete)*
-
 ### M2
 
-- Interrupt Manager
-- GDT
-- IDT
-- Timer
+- *(complete)*
 
 ### M3
 

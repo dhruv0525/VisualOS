@@ -9,16 +9,15 @@
 ;   Executes LIDT.
 ;
 ; Milestone:
-;   M1 - Core Kernel Foundations
-;
-; Related GitHub Issue:
-;   TODO: link issue (e.g. #123)
-;
-; Dependencies:
-;   - kernel/arch/x86/idt.h
-;
-; Author:
-;   TBD
-;
-; NOTE: This file is an intentionally empty placeholder.
-; No implementation has been added yet.
+;   M2 - Interrupts and Timer
+
+bits 32
+section .text
+
+global idt_flush
+
+; void idt_flush(uint32_t idt_ptr_address)
+idt_flush:
+    mov eax, [esp + 4]
+    lidt [eax]
+    ret

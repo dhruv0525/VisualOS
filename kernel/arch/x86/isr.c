@@ -3,26 +3,51 @@
  * VisualOS - isr.c
  *
  * Purpose:
- *   Implements common ISR dispatch logic.
+ *   Implements the common x86 ISR dispatch logic.
  *
  * Responsibility:
- *   Routes CPU exceptions and IRQs to registered handlers.
+ *   Routes CPU exceptions to the panic path and hardware IRQs
+ *   through the interrupt manager, acknowledging the 8259 PIC
+ *   after IRQ handlers complete.
  *
  * Milestone:
- *   M1 - Core Kernel Foundations
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - kernel/arch/x86/isr.h
- *   - kernel/interrupts/interrupt_manager.h
- *
- * Author:
- *   TBD
+ *   M2 - Interrupts and Timer
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#include "isr.h"
+
+#include <stdint.h>
+
+#include "../../diagnostics/panic.h"
+#include "../../interrupts/interrupt_manager.h"
+#include "../../lib/printf.h"
+#include "pic.h"
+
+/*
+ * IRQs live on vectors PIC1_VECTOR_OFFSET..PIC2_VECTOR_OFFSET+7.
  */
+#define IRQ_VECTOR_START (PIC1_VECTOR_OFFSET)
+#define IRQ_VECTOR_END   (PIC2_VECTOR_OFFSET + 8)
+
+void isr_handler(struct interrupt_frame* frame)
+{
+    if (frame->int_no < 32)
+    {
+        kprintf(
+            "Unhandled CPU exception: vector=%u error=%u\n",
+            frame->int_no,
+            frame->err_code);
+
+        panic("CPU exception");
+    }
+    else
+    {
+        interrupt_manager_dispatch(frame->int_no);
+
+        if (frame->int_no >= IRQ_VECTOR_START &&
+            frame->int_no < IRQ_VECTOR_END)
+        {
+            pic_send_eoi((uint8_t)(frame->int_no - IRQ_VECTOR_START));
+        }
+    }
+}

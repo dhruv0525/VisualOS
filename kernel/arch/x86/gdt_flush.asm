@@ -6,19 +6,29 @@
 ;   Low-level GDT register load routine.
 ;
 ; Responsibility:
-;   Executes LGDT and reloads segment registers.
+;   Executes LGDT and reloads all data segments plus CS.
 ;
 ; Milestone:
-;   M1 - Core Kernel Foundations
-;
-; Related GitHub Issue:
-;   TODO: link issue (e.g. #123)
-;
-; Dependencies:
-;   - kernel/arch/x86/gdt.h
-;
-; Author:
-;   TBD
-;
-; NOTE: This file is an intentionally empty placeholder.
-; No implementation has been added yet.
+;   M2 - Interrupts and Timer
+
+bits 32
+section .text
+
+global gdt_flush
+
+; void gdt_flush(uint32_t gdt_ptr_address)
+gdt_flush:
+    mov eax, [esp + 4]
+    lgdt [eax]
+
+    mov ax, 0x10            ; kernel data selector
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    mov ss, ax
+
+    jmp 0x08:.flush         ; reload code segment
+
+.flush:
+    ret

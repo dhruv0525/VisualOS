@@ -25,15 +25,29 @@ VisualOS is currently in early kernel bring-up.
 - ✅ Runtime library (memory/string helpers)
 - ✅ `kprintf` formatting
 - ✅ UART 16550 serial driver
+- ✅ x86 GDT + IDT (256-vector interrupt table)
+- ✅ ISR entry stubs and common dispatch
+- ✅ 8259 PIC remap / masking / EOI
+- ✅ Architecture-independent interrupt manager
+- ✅ PIT timer (100 Hz tick counter)
 
 Current kernel output (VGA console and serial):
 
 ```
-VisualOS boot: runtime library, printf, serial
-strlen("VisualOS M1") = 11
-format: hex=cafe signed=-1234 unsigned=4000000000 char=K
-pointer: 0x100020
-ready.
+VisualOS booting (M2)
+runtime: strlen("VisualOS M2") = 11
+GDT initialized
+IDT initialized
+PIC initialized (IRQ0 unmasked)
+Timer initialized: 100 Hz
+Enabling interrupts
+timer: ticks=101
+timer: ticks=201
+timer: ticks=301
+timer: ticks=401
+timer: ticks=501
+Timer verified: 501 total ticks
+System idle
 ```
 
 ---
@@ -130,6 +144,7 @@ docs/architecture/
 | M1 Panic Subsystem | ✅ |
 | M1 Runtime Library + printf | ✅ |
 | M1 Serial Driver | ✅ |
+| M2 Interrupts + Timer | ✅ |
 
 ---
 

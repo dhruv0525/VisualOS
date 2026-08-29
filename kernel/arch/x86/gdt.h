@@ -3,25 +3,34 @@
  * VisualOS - gdt.h
  *
  * Purpose:
- *   Declares the Global Descriptor Table structures and loader API.
+ *   Public API for the kernel Global Descriptor Table.
  *
  * Responsibility:
- *   Defines segment descriptor layout and GDT load entry point.
+ *   Declares the GDT installation entry point and the selector
+ *   constants used by the rest of the interrupt infrastructure.
  *
  * Milestone:
- *   M1 - Core Kernel Foundations
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - (none yet)
- *
- * Author:
- *   TBD
+ *   M2 - Interrupts and Timer
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#ifndef VISUALOS_GDT_H
+#define VISUALOS_GDT_H
+
+/*
+ * Selector of the kernel ring 0 code segment.
  */
+#define GDT_KERNEL_CODE_SEL 0x08
+
+/*
+ * Selector of the kernel ring 0 data segment.
+ */
+#define GDT_KERNEL_DATA_SEL 0x10
+
+/*
+ * Builds the flat kernel GDT (null, code, data) and installs it.
+ *
+ * Also reloads all segment registers to the new descriptors.
+ */
+void gdt_initialize(void);
+
+#endif

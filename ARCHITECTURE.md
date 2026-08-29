@@ -53,11 +53,25 @@ Runtime Library
 ├── printf.h/printf.c (kprintf)
     │
     ▼
+x86 Interrupt Infrastructure
+├── GDT (arch/x86/gdt.c + gdt_flush.asm)
+├── IDT (arch/x86/idt.c + idt_flush.asm)
+├── ISR stubs (arch/x86/isr_stubs.asm)
+├── ISR dispatch (arch/x86/isr.c)
+├── PIC (arch/x86/pic.c)
+├── Interrupt Manager (interrupts/)
+    │
+    ▼
 Drivers
 ├── VGA Console
 ├── Serial (COM1)
+├── PIT Timer
 └── Panic Handler
 ```
+
+Hardware IRQs enter through the ISR stubs, are dispatched through the
+interrupt manager to registered handlers, and are acknowledged on the
+PIC. CPU exceptions escalate to the panic path.
 
 `kprintf` routes formatted diagnostics to both the VGA console and the
 serial port. The serial port is the future transport path for the Bridge.
@@ -78,6 +92,16 @@ serial port. The serial port is the future transport path for the Bridge.
 - Memory/string helpers
 - `kprintf`
 
+## Interrupts (M2)
+
+- Global Descriptor Table
+- Interrupt Descriptor Table (256 vectors)
+- ISR entry stubs
+- Common ISR dispatch + exception panic path
+- 8259 PIC remap / masking / EOI
+- Architecture-independent interrupt manager
+- PIT timer (100 Hz)
+
 ## Drivers
 
 - VGA Text Console
@@ -91,7 +115,6 @@ serial port. The serial port is the future transport path for the Bridge.
 
 # Planned Components
 
-- Interrupt Manager
 - Physical Memory Manager
 - Virtual Memory Manager
 - Heap Allocator

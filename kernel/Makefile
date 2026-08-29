@@ -41,13 +41,22 @@ LINKER_SCRIPT := linker.ld
 
 ASM_SOURCES := \
 	boot/boot.asm \
-	boot/multiboot_header.asm
+	boot/multiboot_header.asm \
+	arch/x86/gdt_flush.asm \
+	arch/x86/idt_flush.asm \
+	arch/x86/isr_stubs.asm
 
 C_SOURCES := \
 	kernel.c \
 	drivers/vga_text.c \
 	drivers/serial.c \
+	drivers/timer.c \
 	diagnostics/panic.c \
+	interrupts/interrupt_manager.c \
+	arch/x86/gdt.c \
+	arch/x86/idt.c \
+	arch/x86/isr.c \
+	arch/x86/pic.c \
 	lib/string.c \
 	lib/printf.c
 
@@ -57,13 +66,22 @@ C_SOURCES := \
 
 ASM_OBJECTS := \
 	$(OBJ_DIR)/boot.o \
-	$(OBJ_DIR)/multiboot_header.o
+	$(OBJ_DIR)/multiboot_header.o \
+	$(OBJ_DIR)/gdt_flush.o \
+	$(OBJ_DIR)/idt_flush.o \
+	$(OBJ_DIR)/isr_stubs.o
 
 C_OBJECTS := \
 	$(OBJ_DIR)/kernel.o \
 	$(OBJ_DIR)/vga_text.o \
 	$(OBJ_DIR)/serial.o \
+	$(OBJ_DIR)/timer.o \
 	$(OBJ_DIR)/panic.o \
+	$(OBJ_DIR)/interrupt_manager.o \
+	$(OBJ_DIR)/gdt.o \
+	$(OBJ_DIR)/idt.o \
+	$(OBJ_DIR)/isr.o \
+	$(OBJ_DIR)/pic.o \
 	$(OBJ_DIR)/string.o \
 	$(OBJ_DIR)/printf.o
 
@@ -132,6 +150,30 @@ $(OBJ_DIR)/serial.o: drivers/serial.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(OBJ_DIR)/timer.o: drivers/timer.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/interrupt_manager.o: interrupts/interrupt_manager.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/gdt.o: arch/x86/gdt.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/idt.o: arch/x86/idt.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/isr.o: arch/x86/isr.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/pic.o: arch/x86/pic.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(OBJ_DIR)/string.o: lib/string.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -fno-builtin-memcpy -fno-builtin-memset -c $< -o $@
@@ -153,6 +195,18 @@ $(OBJ_DIR)/boot.o: boot/boot.asm
 	$(AS) $(NASMFLAGS) $< -o $@
 
 $(OBJ_DIR)/multiboot_header.o: boot/multiboot_header.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(OBJ_DIR)/gdt_flush.o: arch/x86/gdt_flush.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(OBJ_DIR)/idt_flush.o: arch/x86/idt_flush.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(OBJ_DIR)/isr_stubs.o: arch/x86/isr_stubs.asm
 	@mkdir -p $(OBJ_DIR)
 	$(AS) $(NASMFLAGS) $< -o $@
 

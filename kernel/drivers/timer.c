@@ -6,23 +6,56 @@
  *   Implements the PIT timer driver.
  *
  * Responsibility:
- *   Handles IRQ0, drives the scheduler's preemption tick.
+ *   Programs PIT channel 0, registers the IRQ0 handler, counts
+ *   timer ticks, and drives the scheduler's preemption tick in
+ *   later milestones.
  *
  * Milestone:
- *   M1 - Core Kernel Foundations
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - kernel/drivers/timer.h
- *   - kernel/interrupts/interrupt_manager.h
- *
- * Author:
- *   TBD
+ *   M2 - Interrupts and Timer
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#include "timer.h"
+
+#include <stdint.h>
+
+#include "../arch/x86/io.h"
+#include "../arch/x86/pic.h"
+#include "../interrupts/interrupt_manager.h"
+
+#define PIT_CHANNEL0_DATA 0x40
+#define PIT_COMMAND       0x43
+#define PIT_FREQUENCY     1193182
+
+#define PIT_C0_MODE3_LATCH 0x36
+
+#define TIMER_IRQ      0
+#define TIMER_VECTOR   (PIC1_VECTOR_OFFSET + TIMER_IRQ)
+
+static volatile uint32_t tick_count = 0;
+
+/*
+ * IRQ0 handler registered with the interrupt manager.
  */
+static void timer_handler(void)
+{
+    tick_count++;
+}
+
+void timer_initialize(uint32_t frequency_hz)
+{
+    const uint32_t divisor = PIT_FREQUENCY / frequency_hz;
+
+    outb(PIT_COMMAND, PIT_C0_MODE3_LATCH);
+    outb(PIT_CHANNEL0_DATA, (uint8_t)(divisor & 0xFF));
+    outb(PIT_CHANNEL0_DATA, (uint8_t)((divisor >> 8) & 0xFF));
+
+    tick_count = 0;
+
+    interrupt_manager_register(TIMER_VECTOR, timer_handler);
+    pic_unmask_irq(TIMER_IRQ);
+}
+
+uint32_t timer_ticks(void)
+{
+    return tick_count;
+}
