@@ -21,6 +21,7 @@
 #include "../arch/x86/io.h"
 #include "../arch/x86/pic.h"
 #include "../interrupts/interrupt_manager.h"
+#include "../scheduler/scheduler.h"
 
 #define PIT_CHANNEL0_DATA 0x40
 #define PIT_COMMAND       0x43
@@ -39,6 +40,7 @@ static volatile uint32_t tick_count = 0;
 static void timer_handler(void)
 {
     tick_count++;
+    scheduler_tick();
 }
 
 void timer_initialize(uint32_t frequency_hz)

@@ -9,21 +9,43 @@
  *   Selects the next runnable process on timer preemption.
  *
  * Milestone:
- *   M3 - Processes and Scheduling
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - kernel/scheduler/scheduler.h
- *   - kernel/process/process.h
- *   - kernel/process/context_switch.asm
- *
- * Author:
- *   TBD
+ *   M4 - Process Management
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
- */
+#include "scheduler.h"
+
+#include <stdint.h>
+#include <stddef.h>
+
+#include "../process/process.h"
+#include "../arch/x86/isr.h"
+#include "../drivers/timer.h"
+#include "../interrupts/interrupt_manager.h"
+#include "../diagnostics/panic.h"
+
+void scheduler_initialize(void)
+{
+    /* Timer handler (in timer.c) calls scheduler_tick() */
+}
+
+void scheduler_start(void)
+{
+    if (process_current() == NULL)
+    {
+        schedule();
+    }
+
+    asm volatile("sti");
+    for (;;)
+    {
+        asm volatile("hlt");
+    }
+}
+
+void scheduler_tick(void)
+{
+    if (process_current() != NULL)
+    {
+        process_yield();
+    }
+}

@@ -7,11 +7,11 @@
  * Purpose:
  *   Entry point of the VisualOS kernel after boot.
  *   Brings up the runtime library/drivers, the M2 interrupt
- *   infrastructure, and the M3 memory management stack (PMM, paging,
- *   VMM, heap), then verifies the heap allocator and PIT timer.
+ *   infrastructure, the M3 memory management stack (PMM, paging,
+ *   VMM, heap), and the M4 process/scheduler subsystem.
  *
  * Milestone:
- *   M3
+ *   M4
  */
 
 #include "arch/x86/gdt.h"
@@ -27,6 +27,8 @@
 #include "memory/paging.h"
 #include "memory/pmm.h"
 #include "memory/vmm.h"
+#include "process/process.h"
+#include "scheduler/scheduler.h"
 
 /*
  * Kernel image bounds exported by linker.ld.
@@ -121,6 +123,31 @@ static void heap_verify(void)
             BLOCK_COUNT, (unsigned)heap_free_space());
 }
 
+/*
+ * Simple test processes that print their PID periodically.
+ */
+static void test_process_a(void)
+{
+    __asm__ volatile("sti");
+    uint32_t count = 0;
+    for (;;)
+    {
+        kprintf("Process A (pid=%u): tick %u\n", process_current()->pid, count++);
+        for (volatile int i = 0; i < 1000000; i++);
+    }
+}
+
+static void test_process_b(void)
+{
+    __asm__ volatile("sti");
+    uint32_t count = 0;
+    for (;;)
+    {
+        kprintf("Process B (pid=%u): tick %u\n", process_current()->pid, count++);
+        for (volatile int i = 0; i < 1000000; i++);
+    }
+}
+
 void kernel_main(void)
 {
     char banner[24];
@@ -130,10 +157,10 @@ void kernel_main(void)
 
     __asm__ volatile("cli");
 
-    kprintf("VisualOS booting (M3)\n");
+    kprintf("VisualOS booting (M4)\n");
 
     strcpy(banner, "VisualOS");
-    strcat(banner, " M3");
+    strcat(banner, " M4");
     kprintf("runtime: strlen(\"%s\") = %d\n", banner, (int)strlen(banner));
 
     gdt_initialize();
@@ -175,6 +202,16 @@ void kernel_main(void)
             HEAP_VADDR,
             vmm_get_mapping(HEAP_VADDR));
 
+    process_initialize();
+    kprintf("Process subsystem initialized\n");
+
+    scheduler_initialize();
+    kprintf("Scheduler initialized\n");
+
+    process_create(test_process_a);
+    process_create(test_process_b);
+    kprintf("Created 2 test processes\n");
+
     kprintf("Enabling interrupts\n");
     __asm__ volatile("sti");
 
@@ -184,10 +221,6 @@ void kernel_main(void)
     kprintf("Memory verified: %u frames free after heap\n",
             pmm_free_frames());
     kprintf("Timer verified: %u total ticks\n", timer_ticks());
-    kprintf("System idle\n");
 
-    for (;;)
-    {
-        __asm__ volatile("hlt");
-    }
+    scheduler_start();
 }

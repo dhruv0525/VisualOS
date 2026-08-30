@@ -94,6 +94,8 @@ void paging_initialize(void)
 
     memset(kernel_pd, 0, PAGE_SIZE);
 
+    extern uint8_t _kernel_end[];
+
     const uint32_t region_count = pmm_region_count();
     const struct pmm_region* regions = pmm_regions();
 
@@ -108,6 +110,18 @@ void paging_initialize(void)
         }
 
         end = (end + (PAGE_SIZE - 1u)) & ~(PAGE_SIZE - 1u);
+
+        for (; addr < end; addr += PAGE_SIZE)
+        {
+            map_frame_page(addr, PAGE_WRITABLE);
+        }
+    }
+
+    /* Identity-map the kernel image (1 MiB to _kernel_end) so the
+     * kernel's BSS and static data remain addressable after paging enable. */
+    {
+        uint32_t addr = (0x100000u + (PAGE_SIZE - 1u)) & ~(PAGE_SIZE - 1u);
+        uint32_t end = ((uint32_t)(uintptr_t)_kernel_end + (PAGE_SIZE - 1u)) & ~(PAGE_SIZE - 1u);
 
         for (; addr < end; addr += PAGE_SIZE)
         {

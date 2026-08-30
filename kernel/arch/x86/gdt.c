@@ -6,11 +6,12 @@
  *   Implements the kernel Global Descriptor Table.
  *
  * Responsibility:
- *   Builds the flat kernel code/data descriptors and installs
- *   the GDT on the CPU.
+ *   Builds the flat kernel code/data descriptors and TSS descriptor,
+ *   and installs the GDT on the CPU.
  *
  * Milestone:
  *   M2 - Interrupts and Timer
+ *   M4 - Process Management
  */
 
 #include "gdt.h"
@@ -18,8 +19,10 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#include "tss.h"
+
 /*
- * Packed 64-bit segment descriptor.
+ * Packed 64-bit segment descriptor (code/data).
  */
 struct gdt_entry
 {
@@ -48,11 +51,25 @@ struct gdt_ptr
  */
 extern void gdt_flush(uint32_t gdt_ptr_address);
 
-static struct gdt_entry gdt_entries[3];
+/*
+ * Executes ltr to load the Task Register
+ * (implemented in tss_flush.asm).
+ */
+extern void tss_flush(uint16_t tss_selector);
+
+/*
+ * GDT layout:
+ *  - Entry 0: null descriptor (8 bytes) at offset 0
+ *  - Entry 1: kernel code (8 bytes) at offset 8
+ *  - Entry 2: kernel data (8 bytes) at offset 16
+ *  - Entry 3: TSS (16 bytes) at offset 24
+ * Total size: 40 bytes (offset 0..39), limit = 39
+ */
+static uint8_t gdt_entries[40];
 static struct gdt_ptr gdt_pointer;
 
 /*
- * Fills one segment descriptor.
+ * Fills one standard segment descriptor.
  */
 static void gdt_set_entry(
     size_t index,
@@ -61,24 +78,57 @@ static void gdt_set_entry(
     uint8_t access,
     uint8_t granularity)
 {
-    struct gdt_entry* entry = &gdt_entries[index];
+    uint8_t* target = gdt_entries + index * 8;
 
-    entry->limit_low   = (uint16_t)(limit & 0xFFFF);
-    entry->base_low    = (uint16_t)(base & 0xFFFF);
-    entry->base_middle = (uint8_t)((base >> 16) & 0xFF);
-    entry->access      = access;
-    entry->granularity = (uint8_t)(granularity | ((limit >> 16) & 0x0F));
-    entry->base_high   = (uint8_t)((base >> 24) & 0xFF);
+    target[0] = (uint8_t)(limit & 0xFF);
+    target[1] = (uint8_t)((limit >> 8) & 0xFF);
+    target[2] = (uint8_t)(base & 0xFF);
+    target[3] = (uint8_t)((base >> 8) & 0xFF);
+    target[4] = (uint8_t)((base >> 16) & 0xFF);
+    target[5] = access;
+    target[6] = (uint8_t)(granularity | ((limit >> 16) & 0x0F));
+    target[7] = (uint8_t)((base >> 24) & 0xFF);
+}
+
+static void gdt_set_tss_entry(size_t index, uint32_t base, uint32_t limit)
+{
+    uint8_t* target = gdt_entries + index * 8;  // TSS starts at offset 24 (3 * 8)
+
+    target[0]  = (uint8_t)(limit & 0xFF);
+    target[1]  = (uint8_t)((limit >> 8) & 0xFF);
+    target[2]  = (uint8_t)(base & 0xFF);
+    target[3]  = (uint8_t)((base >> 8) & 0xFF);
+    target[4]  = (uint8_t)((base >> 16) & 0xFF);
+    target[5]  = 0x89;
+    target[6]  = (uint8_t)((limit >> 16) & 0x0F);
+    target[7]  = (uint8_t)((base >> 24) & 0xFF);
+    target[8]  = 0;
+    target[9]  = 0;
+    target[10] = 0;
+    target[11] = 0;
+    target[12] = 0;
+    target[13] = 0;
+    target[14] = 0;
+    target[15] = 0;
+}
+
+struct gdt_system_entry* gdt_get_tss_descriptor(void)
+{
+    return (struct gdt_system_entry*)(gdt_entries + 24);
 }
 
 void gdt_initialize(void)
 {
     gdt_pointer.limit = sizeof(gdt_entries) - 1;
-    gdt_pointer.base  = (uint32_t)(uintptr_t)&gdt_entries[0];
+    gdt_pointer.base  = (uint32_t)(uintptr_t)gdt_entries;
 
     gdt_set_entry(0, 0, 0, 0, 0);
     gdt_set_entry(1, 0, 0xFFFFF, 0x9A, 0xC0);
     gdt_set_entry(2, 0, 0xFFFFF, 0x92, 0xC0);
 
+    extern struct tss_entry kernel_tss;
+    gdt_set_tss_entry(3, (uint32_t)(uintptr_t)&kernel_tss, sizeof(struct tss_entry) - 1);
+
     gdt_flush((uint32_t)(uintptr_t)&gdt_pointer);
+    tss_flush(GDT_TSS_SEL);
 }

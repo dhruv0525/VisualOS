@@ -9,19 +9,35 @@
  *   Defines the ready-queue and scheduling entry points.
  *
  * Milestone:
- *   M3 - Processes and Scheduling
- *
- * Related GitHub Issue:
- *   TODO: link issue (e.g. #123)
- *
- * Dependencies:
- *   - (none yet)
- *
- * Author:
- *   TBD
+ *   M4 - Process Management
  */
 
-/* NOTE: This file is an intentionally empty placeholder.
- * No implementation, functions, or logic have been added yet.
- * See the Related GitHub Issue above for scope and acceptance criteria.
+#ifndef VISUALOS_SCHEDULER_H
+#define VISUALOS_SCHEDULER_H
+
+#include <stdint.h>
+
+#include "../process/process.h"
+
+/*
+ * Initializes the scheduler.
  */
+void scheduler_initialize(void);
+
+/*
+ * Starts the scheduler and begins process execution.
+ * Does not return.
+ */
+void scheduler_start(void) __attribute__((noreturn));
+
+/*
+ * Called from the timer interrupt to preempt the current process.
+ */
+void scheduler_tick(void);
+
+/*
+ * Schedules the next runnable process.
+ */
+void schedule(void);
+
+#endif

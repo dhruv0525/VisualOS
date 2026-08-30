@@ -44,7 +44,9 @@ ASM_SOURCES := \
 	boot/multiboot_header.asm \
 	arch/x86/gdt_flush.asm \
 	arch/x86/idt_flush.asm \
-	arch/x86/isr_stubs.asm
+	arch/x86/isr_stubs.asm \
+	arch/x86/tss_flush.asm \
+	process/context_switch.asm
 
 C_SOURCES := \
 	kernel.c \
@@ -62,6 +64,9 @@ C_SOURCES := \
 	arch/x86/idt.c \
 	arch/x86/isr.c \
 	arch/x86/pic.c \
+	arch/x86/tss.c \
+	process/process.c \
+	scheduler/scheduler.c \
 	lib/string.c \
 	lib/printf.c
 
@@ -74,7 +79,9 @@ ASM_OBJECTS := \
 	$(OBJ_DIR)/multiboot_header.o \
 	$(OBJ_DIR)/gdt_flush.o \
 	$(OBJ_DIR)/idt_flush.o \
-	$(OBJ_DIR)/isr_stubs.o
+	$(OBJ_DIR)/isr_stubs.o \
+	$(OBJ_DIR)/tss_flush.o \
+	$(OBJ_DIR)/context_switch.o
 
 C_OBJECTS := \
 	$(OBJ_DIR)/kernel.o \
@@ -92,6 +99,9 @@ C_OBJECTS := \
 	$(OBJ_DIR)/idt.o \
 	$(OBJ_DIR)/isr.o \
 	$(OBJ_DIR)/pic.o \
+	$(OBJ_DIR)/tss.o \
+	$(OBJ_DIR)/process.o \
+	$(OBJ_DIR)/scheduler.o \
 	$(OBJ_DIR)/string.o \
 	$(OBJ_DIR)/printf.o
 
@@ -204,6 +214,18 @@ $(OBJ_DIR)/pic.o: arch/x86/pic.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(OBJ_DIR)/tss.o: arch/x86/tss.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/process.o: process/process.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/scheduler.o: scheduler/scheduler.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(OBJ_DIR)/string.o: lib/string.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -fno-builtin-memcpy -fno-builtin-memset -c $< -o $@
@@ -237,6 +259,14 @@ $(OBJ_DIR)/idt_flush.o: arch/x86/idt_flush.asm
 	$(AS) $(NASMFLAGS) $< -o $@
 
 $(OBJ_DIR)/isr_stubs.o: arch/x86/isr_stubs.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(OBJ_DIR)/tss_flush.o: arch/x86/tss_flush.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(OBJ_DIR)/context_switch.o: process/context_switch.asm
 	@mkdir -p $(OBJ_DIR)
 	$(AS) $(NASMFLAGS) $< -o $@
 

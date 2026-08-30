@@ -55,6 +55,12 @@ static void heap_rebuild(void)
 
     while ((const uint8_t*)b < heap_region_end)
     {
+        if (b->size == 0)
+        {
+            b = (struct heap_block*)((uint8_t*)b + HEAP_MIN_BLOCK);
+            continue;
+        }
+
         if (b->in_use == 0u)
         {
             while (1)
