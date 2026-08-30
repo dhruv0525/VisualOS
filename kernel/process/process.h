@@ -10,6 +10,7 @@
  *
  * Milestone:
  *   M4 - Process Management
+ *   M5 - System Calls and User Mode
  */
 
 #ifndef VISUALOS_PROCESS_H
@@ -76,6 +77,20 @@ struct process
     void (*entry_point)(void);
     struct process* next;
 
+    /* M5: per-process address space. NULL for kernel processes (which
+     * run on the kernel page directory); the user page directory for
+     * user processes. Switched into CR3 on context switch. */
+    uint32_t* page_directory;
+
+    /* M5: user-mode entry state. The first time a user process is
+     * scheduled, the user_entry_trampoline iret's to this state. */
+    uint32_t user_eip;
+    uint32_t user_esp;
+    uint32_t user_eflags;
+    uint16_t user_cs;
+    uint16_t user_ss;
+    uint8_t is_user;
+
 } __attribute__((packed));
 
 /*
@@ -89,6 +104,24 @@ void process_initialize(void);
  * Returns the PID on success, or 0 on failure.
  */
 uint32_t process_create(void (*entry)(void));
+
+/*
+ * Creates a new user process that begins execution in ring 3 at
+ * entry_eip with its own address space (created from the given
+ * page directory) and the given user stack top.
+ * Returns the PID on success, or 0 on failure.
+ */
+uint32_t process_create_user(
+    uint32_t* page_directory,
+    uint32_t entry_eip,
+    uint32_t user_stack_top);
+
+/*
+ * Switches to the running process's allocated kernel stack and invokes
+ * the user entry trampoline (used for the first scheduling of a user
+ * process). Called from context_switch.asm.
+ */
+void process_enter_user(void) __attribute__((noreturn));
 
 /*
  * Terminates the current process and schedules the next one.

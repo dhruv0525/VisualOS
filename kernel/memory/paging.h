@@ -11,6 +11,7 @@
  *
  * Milestone:
  *   M3 - Memory Management
+ *   M5 - System Calls and User Mode
  */
 
 #ifndef VISUALOS_PAGING_H
@@ -74,6 +75,34 @@ int paging_map_page(uint32_t vaddr, uint32_t paddr, uint32_t flags);
  * Unmaps the page containing vaddr (if present) and flushes the TLB.
  */
 void paging_unmap_page(uint32_t vaddr);
+
+/*
+ * Maps virtual address vaddr to physical address paddr with the given
+ * flags, allocating a page table if needed, inside an arbitrary page
+ * directory (for per-process address spaces).
+ *
+ * Returns 0 on success, or 1 if a page table frame could not be
+ * allocated.
+ */
+int paging_map_page_on(uint32_t* pd, uint32_t vaddr, uint32_t paddr, uint32_t flags);
+
+/*
+ * Creates a new address space: a fresh page directory cloning the
+ * kernel's page directory (sharing the kernel page tables), into which
+ * user pages can be mapped. Returns the page directory pointer, or NULL
+ * if a frame could not be allocated.
+ */
+uint32_t* paging_create_address_space(void);
+
+/*
+ * Switches the active page directory to pd (writes CR3).
+ */
+void paging_switch_cr3(uint32_t* pd);
+
+/*
+ * Returns the active kernel page directory pointer.
+ */
+uint32_t* paging_kernel_directory(void);
 
 /*
  * Returns the physical address mapped at vaddr, or 0 if the page is

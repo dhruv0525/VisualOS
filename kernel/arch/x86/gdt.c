@@ -12,6 +12,7 @@
  * Milestone:
  *   M2 - Interrupts and Timer
  *   M4 - Process Management
+ *   M5 - System Calls and User Mode
  */
 
 #include "gdt.h"
@@ -62,10 +63,12 @@ extern void tss_flush(uint16_t tss_selector);
  *  - Entry 0: null descriptor (8 bytes) at offset 0
  *  - Entry 1: kernel code (8 bytes) at offset 8
  *  - Entry 2: kernel data (8 bytes) at offset 16
- *  - Entry 3: TSS (16 bytes) at offset 24
- * Total size: 40 bytes (offset 0..39), limit = 39
+ *  - Entry 3: TSS (16 bytes) at offset 24 (occupies indices 3..4)
+ *  - Entry 5: user code (8 bytes) at offset 40
+ *  - Entry 6: user data (8 bytes) at offset 48
+ * Total size: 56 bytes (offset 0..55), limit = 55
  */
-static uint8_t gdt_entries[40];
+static uint8_t gdt_entries[56];
 static struct gdt_ptr gdt_pointer;
 
 /*
@@ -123,8 +126,10 @@ void gdt_initialize(void)
     gdt_pointer.base  = (uint32_t)(uintptr_t)gdt_entries;
 
     gdt_set_entry(0, 0, 0, 0, 0);
-    gdt_set_entry(1, 0, 0xFFFFF, 0x9A, 0xC0);
-    gdt_set_entry(2, 0, 0xFFFFF, 0x92, 0xC0);
+    gdt_set_entry(1, 0, 0xFFFFF, 0x9A, 0xC0);   /* kernel code, DPL 0 */
+    gdt_set_entry(2, 0, 0xFFFFF, 0x92, 0xC0);   /* kernel data, DPL 0 */
+    gdt_set_entry(5, 0, 0xFFFFF, 0xFA, 0xC0);   /* user code, DPL 3 */
+    gdt_set_entry(6, 0, 0xFFFFF, 0xF2, 0xC0);   /* user data, DPL 3 */
 
     extern struct tss_entry kernel_tss;
     gdt_set_tss_entry(3, (uint32_t)(uintptr_t)&kernel_tss, sizeof(struct tss_entry) - 1);

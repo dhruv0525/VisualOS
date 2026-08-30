@@ -11,12 +11,13 @@
  *   VMM, heap), and the M4 process/scheduler subsystem.
  *
  * Milestone:
- *   M4
+ *   M5
  */
 
 #include "arch/x86/gdt.h"
 #include "arch/x86/idt.h"
 #include "arch/x86/pic.h"
+#include "arch/x86/tss.h"
 #include "diagnostics/panic.h"
 #include "drivers/serial.h"
 #include "drivers/timer.h"
@@ -27,8 +28,10 @@
 #include "memory/paging.h"
 #include "memory/pmm.h"
 #include "memory/vmm.h"
+#include "process/elf_loader.h"
 #include "process/process.h"
 #include "scheduler/scheduler.h"
+#include "syscall/syscall.h"
 
 /*
  * Kernel image bounds exported by linker.ld.
@@ -40,6 +43,12 @@ extern uint8_t _kernel_end[];
  * Multiboot2 boot info pointer saved by boot.asm.
  */
 extern uint32_t multiboot_info_ptr;
+
+/*
+ * Embedded ring-3 user program (exported by user_embed.asm).
+ */
+extern uint8_t hello_elf_start[];
+extern uint8_t hello_elf_end[];
 
 #define TIMER_FREQUENCY_HZ 100
 #define TIMER_DEMO_TICKS   100
@@ -148,6 +157,40 @@ static void test_process_b(void)
     }
 }
 
+/*
+ * Loads the embedded ring-3 ELF user program and spawns two user
+ * processes from it (each with its own address space). Returns the
+ * number of user processes created.
+ */
+static uint32_t load_user_demo(void)
+{
+    const size_t blob_size = (size_t)(hello_elf_end - hello_elf_start);
+    uint32_t created = 0;
+
+    for (int i = 0; i < 2; i++)
+    {
+        struct elf_load_result res;
+
+        if (elf_load_user_process(hello_elf_start, blob_size, &res) != 0)
+        {
+            kprintf("ELF load failed for user program %d\n", i);
+            continue;
+        }
+
+        const uint32_t pid =
+            process_create_user(res.page_directory, res.entry, res.user_stack_top);
+
+        if (pid != 0u)
+        {
+            kprintf("Loaded user program: pid=%u entry=0x%x stack=0x%x\n",
+                    pid, res.entry, res.user_stack_top);
+            created++;
+        }
+    }
+
+    return created;
+}
+
 void kernel_main(void)
 {
     char banner[24];
@@ -157,14 +200,17 @@ void kernel_main(void)
 
     __asm__ volatile("cli");
 
-    kprintf("VisualOS booting (M4)\n");
+    kprintf("VisualOS booting (M5)\n");
 
     strcpy(banner, "VisualOS");
-    strcat(banner, " M4");
+    strcat(banner, " M5");
     kprintf("runtime: strlen(\"%s\") = %d\n", banner, (int)strlen(banner));
 
     gdt_initialize();
     kprintf("GDT initialized\n");
+
+    tss_initialize();
+    kprintf("TSS initialized\n");
 
     idt_initialize();
     kprintf("IDT initialized\n");
@@ -208,9 +254,15 @@ void kernel_main(void)
     scheduler_initialize();
     kprintf("Scheduler initialized\n");
 
+    syscall_initialize();
+    kprintf("Syscall interface initialized (int 0x80)\n");
+
     process_create(test_process_a);
     process_create(test_process_b);
-    kprintf("Created 2 test processes\n");
+    kprintf("Created 2 kernel processes\n");
+
+    const uint32_t user_count = load_user_demo();
+    kprintf("Created %u user process(es)\n", user_count);
 
     kprintf("Enabling interrupts\n");
     __asm__ volatile("sti");

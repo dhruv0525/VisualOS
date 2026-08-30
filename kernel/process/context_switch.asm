@@ -10,6 +10,7 @@
 ;
 ; Milestone:
 ;   M4 - Process Management
+;   M5 - System Calls and User Mode
 
 global context_switch
 global schedule
@@ -48,6 +49,13 @@ extern tss_set_kernel_stack
 ;   kernel_stack_size: 76
 ;   entry_point:       80
 ;   next:              84
+;   page_directory:    88   (M5: per-process address space, loaded into CR3)
+;   user_eip:          92
+;   user_esp:          96
+;   user_eflags:       100
+;   user_cs:           104
+;   user_ss:           106
+;   is_user:           108
 
 section .text
 
@@ -94,6 +102,13 @@ context_switch:
 
     ; Set new current process
     mov [current_process], eax
+
+    ; Switch to the new process's address space (page_directory at +88)
+    mov ecx, [eax + 88]
+    test ecx, ecx
+    jz .skip_cr3_cs
+    mov cr3, ecx
+.skip_cr3_cs:
 
     ; Update TSS kernel stack (kernel_stack_top at offset 68)
     mov ebx, [eax + 68]
@@ -177,6 +192,13 @@ schedule:
     ; Set new current
     mov [current_process], eax
     mov byte [eax + 4], 2   ; state = PROCESS_STATE_RUNNING
+
+    ; Switch to the new process's address space (page_directory at +88)
+    mov ecx, [eax + 88]
+    test ecx, ecx
+    jz .skip_cr3_sch
+    mov cr3, ecx
+.skip_cr3_sch:
 
     ; Update TSS kernel stack (kernel_stack_top at offset 68)
     mov ebx, [eax + 68]

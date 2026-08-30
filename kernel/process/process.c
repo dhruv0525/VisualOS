@@ -10,6 +10,7 @@
  *
  * Milestone:
  *   M4 - Process Management
+ *   M5 - System Calls and User Mode
  */
 
 #include "process.h"
@@ -18,6 +19,7 @@
 #include <stddef.h>
 
 #include "../memory/heap.h"
+#include "../memory/paging.h"
 #include "../arch/x86/tss.h"
 #include "../arch/x86/gdt.h"
 #include "../scheduler/scheduler.h"
@@ -126,6 +128,13 @@ void process_initialize(void)
         process_table[i].kernel_stack_size = 0;
         process_table[i].entry_point = NULL;
         process_table[i].next = NULL;
+        process_table[i].page_directory = NULL;
+        process_table[i].user_eip = 0;
+        process_table[i].user_esp = 0;
+        process_table[i].user_eflags = 0;
+        process_table[i].user_cs = 0;
+        process_table[i].user_ss = 0;
+        process_table[i].is_user = 0;
     }
 
     current_process = NULL;
@@ -159,6 +168,8 @@ uint32_t process_create(void (*entry)(void))
     proc->kernel_stack_size = PROCESS_KERNEL_STACK_SIZE;
     proc->entry_point = entry;
     proc->next = NULL;
+    proc->page_directory = paging_kernel_directory();
+    proc->is_user = 0;
 
     uint32_t* sp = stack_top;
 
@@ -259,6 +270,141 @@ void process_exit(void)
 struct process* process_current(void)
 {
     return current_process;
+}
+
+/*
+ * Transfers execution from the kernel into ring 3 for the currently
+ * running user process. This is the entry target on a user process's
+ * very first scheduling: after the scheduler's `ret` lands here, we load
+ * the user data selectors and perform an iret into user code using the
+ * user entry state stored in the PCB.
+ */
+void process_enter_user(void)
+{
+    struct process* proc = current_process;
+    const uint32_t eip    = proc->user_eip;
+    const uint32_t esp    = proc->user_esp;
+    const uint32_t eflags = proc->user_eflags;
+    const uint32_t cs     = proc->user_cs;
+    const uint32_t ss     = proc->user_ss;
+
+    __asm__ volatile(
+        "mov %5, %%eax\n\t"
+        "mov %%eax, %%ds\n\t"
+        "mov %%eax, %%es\n\t"
+        "mov %%eax, %%fs\n\t"
+        "mov %%eax, %%gs\n\t"
+        "push %4\n\t"   /* ss  (pushed first, deepest) */
+        "push %3\n\t"   /* esp */
+        "push %2\n\t"   /* eflags */
+        "push %1\n\t"   /* cs  */
+        "push %0\n\t"   /* eip (pushed last, on top) */
+        "iret\n\t"
+        :
+        : "m"(eip), "m"(cs), "m"(eflags), "m"(esp), "m"(ss),
+          "r"(GDT_USER_DATA3_SEL)
+        : "eax", "memory");
+
+    for (;;)
+    {
+        __asm__ volatile("hlt");
+    }
+}
+
+uint32_t process_create_user(
+    uint32_t* page_directory,
+    uint32_t entry_eip,
+    uint32_t user_stack_top)
+{
+    if (page_directory == NULL)
+    {
+        return 0;
+    }
+
+    struct process* proc = process_alloc();
+    if (proc == NULL)
+    {
+        return 0;
+    }
+
+    uint32_t* stack_top = process_alloc_kernel_stack();
+    if (stack_top == NULL)
+    {
+        return 0;
+    }
+
+    proc->pid = next_pid++;
+    proc->state = PROCESS_STATE_READY;
+    proc->kernel_stack_top = stack_top;
+    proc->kernel_stack_size = PROCESS_KERNEL_STACK_SIZE;
+    proc->entry_point = NULL;
+    proc->next = NULL;
+    proc->page_directory = page_directory;
+    proc->user_eip = entry_eip;
+    proc->user_esp = user_stack_top;
+    proc->user_eflags = 0x202;               /* IF set */
+    proc->user_cs = GDT_USER_CODE3_SEL;
+    proc->user_ss = GDT_USER_DATA3_SEL;
+    proc->is_user = 1;
+
+    /*
+     * Build the initial kernel stack so the scheduler's restore sequence
+     * (`pop gs..edi, pop ebp, ret`) returns into process_enter_user,
+     * which performs the ring 3 iret.
+     */
+    uint32_t* sp = stack_top;
+
+    sp--;
+    *sp = (uint32_t)(uintptr_t)process_enter_user;   /* return address */
+
+    sp--;
+    *sp = 0;                             /* dummy old_ebp */
+
+    sp--;
+    *sp = 0;                             /* edi */
+
+    sp--;
+    *sp = 0;                             /* esi */
+
+    sp--;
+    *sp = 0;                             /* ebp */
+
+    sp--;
+    *sp = 0;                             /* ebx */
+
+    sp--;
+    *sp = 0;                             /* edx */
+
+    sp--;
+    *sp = 0;                             /* ecx */
+
+    sp--;
+    *sp = 0;                             /* eax */
+
+    sp--;
+    *sp = GDT_KERNEL_DATA_SEL;           /* ds */
+
+    sp--;
+    *sp = GDT_KERNEL_DATA_SEL;           /* es */
+
+    sp--;
+    *sp = GDT_KERNEL_DATA_SEL;           /* fs */
+
+    sp--;
+    *sp = GDT_KERNEL_DATA_SEL;           /* gs (lowest, esp points here) */
+
+    proc->context.esp = (uint32_t)(uintptr_t)sp;
+    proc->context.eip = (uint32_t)(uintptr_t)process_enter_user;
+    proc->context.cs = GDT_KERNEL_CODE_SEL;
+    proc->context.ds = GDT_KERNEL_DATA_SEL;
+    proc->context.es = GDT_KERNEL_DATA_SEL;
+    proc->context.fs = GDT_KERNEL_DATA_SEL;
+    proc->context.gs = GDT_KERNEL_DATA_SEL;
+    proc->context.eflags = 0x202;
+
+    ready_list_add(proc);
+
+    return proc->pid;
 }
 
 void process_yield(void)

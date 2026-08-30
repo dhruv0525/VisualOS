@@ -46,7 +46,9 @@ ASM_SOURCES := \
 	arch/x86/idt_flush.asm \
 	arch/x86/isr_stubs.asm \
 	arch/x86/tss_flush.asm \
-	process/context_switch.asm
+	process/context_switch.asm \
+	syscall/syscall_isr.asm \
+	user_embed.asm
 
 C_SOURCES := \
 	kernel.c \
@@ -66,7 +68,9 @@ C_SOURCES := \
 	arch/x86/pic.c \
 	arch/x86/tss.c \
 	process/process.c \
+	process/elf_loader.c \
 	scheduler/scheduler.c \
+	syscall/syscall.c \
 	lib/string.c \
 	lib/printf.c
 
@@ -81,7 +85,9 @@ ASM_OBJECTS := \
 	$(OBJ_DIR)/idt_flush.o \
 	$(OBJ_DIR)/isr_stubs.o \
 	$(OBJ_DIR)/tss_flush.o \
-	$(OBJ_DIR)/context_switch.o
+	$(OBJ_DIR)/context_switch.o \
+	$(OBJ_DIR)/syscall_isr.o \
+	$(OBJ_DIR)/user_embed.o
 
 C_OBJECTS := \
 	$(OBJ_DIR)/kernel.o \
@@ -101,7 +107,9 @@ C_OBJECTS := \
 	$(OBJ_DIR)/pic.o \
 	$(OBJ_DIR)/tss.o \
 	$(OBJ_DIR)/process.o \
+	$(OBJ_DIR)/elf_loader.o \
 	$(OBJ_DIR)/scheduler.o \
+	$(OBJ_DIR)/syscall.o \
 	$(OBJ_DIR)/string.o \
 	$(OBJ_DIR)/printf.o
 
@@ -222,6 +230,14 @@ $(OBJ_DIR)/process.o: process/process.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(OBJ_DIR)/elf_loader.o: process/elf_loader.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/syscall.o: syscall/syscall.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(OBJ_DIR)/scheduler.o: scheduler/scheduler.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -267,6 +283,25 @@ $(OBJ_DIR)/tss_flush.o: arch/x86/tss_flush.asm
 	$(AS) $(NASMFLAGS) $< -o $@
 
 $(OBJ_DIR)/context_switch.o: process/context_switch.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(OBJ_DIR)/syscall_isr.o: syscall/syscall_isr.asm
+	@mkdir -p $(OBJ_DIR)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+###############################################################################
+# User Program (ring-3 ELF demo)
+###############################################################################
+
+$(BUILD_DIR)/user/hello.elf: user/hello.c user/user.ld
+	@mkdir -p $(BUILD_DIR)/user
+	$(CC) -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin \
+		-nostdlib -static -nodefaultlibs \
+		-Wl,-T,user/user.ld -Wl,--build-id=none \
+		-o $@ user/hello.c
+
+$(OBJ_DIR)/user_embed.o: user_embed.asm $(BUILD_DIR)/user/hello.elf
 	@mkdir -p $(OBJ_DIR)
 	$(AS) $(NASMFLAGS) $< -o $@
 

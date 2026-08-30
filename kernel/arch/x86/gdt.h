@@ -34,6 +34,21 @@
 #define GDT_TSS_SEL 0x18
 
 /*
+ * Selector of the user ring 3 code segment (index 5, after the 16-byte
+ * TSS descriptor which occupies indices 3..4). The RPL 3 variant (0x2B)
+ * is what user code loads into CS.
+ */
+#define GDT_USER_CODE_SEL 0x28
+#define GDT_USER_CODE3_SEL 0x2B
+
+/*
+ * Selector of the user ring 3 data segment (index 6). The RPL 3 variant
+ * (0x33) is what user code loads into DS/SS/etc.
+ */
+#define GDT_USER_DATA_SEL 0x30
+#define GDT_USER_DATA3_SEL 0x33
+
+/*
  * Packed 128-bit system segment descriptor (for TSS).
  */
 struct gdt_system_entry
