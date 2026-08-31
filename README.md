@@ -49,30 +49,37 @@ foundations through M5 formed the kernel core).
   demultiplexer, session recorder/manifest, and tests
   (`bridge/`, Node `node:test`)
 
-Current kernel output (VGA console and serial):
+Current kernel boot output (VGA console and serial, selected lines):
 
 ```
-VisualOS booting (M3)
-runtime: strlen("VisualOS M3") = 11
+VisualOS booting (M6)
+runtime: strlen("VisualOS M5") = 11
 GDT initialized
+TSS initialized
 IDT initialized
 PIC initialized (IRQ0 unmasked)
 Timer initialized: 100 Hz
-PMM initialized: 130559 KiB usable (32438 frames free)
+PMM initialized: 130559 KiB usable (32412 frames free)
 Paging built: 2 regions identity-mapped
 Paging enabled (VGA window at 0xb8000)
-Heap initialized: 1024 KiB at 0x80000000 backed by frame 0x14b000
+Heap initialized: 1024 KiB at 0x80000000 backed by frame 0x165000
+Process subsystem initialized
+Scheduler initialized
+Syscall interface initialized (int 0x80)
+Created 2 kernel processes
+Loaded user program: pid=3 entry=0x40000121 stack=0xb0000000
+Created 2 user process(es)
 Enabling interrupts
 timer: ticks=101
-timer: ticks=201
-timer: ticks=301
-timer: ticks=401
-timer: ticks=501
-Heap verified: kmalloc/kfree 8 blocks (1048576 bytes free)
-Memory verified: 32148 frames free after heap
-Timer verified: 501 total ticks
-System idle
+...
+Process A (pid=1): tick 0
+Process B (pid=2): tick 1
+user mode: pid=3 iter=0
+user mode: pid=4 iter=2
 ```
+
+Event frames (`KE`-framed binary) are interleaved with this text on the
+same serial stream and decoded by the Bridge.
 
 ---
 
@@ -149,8 +156,10 @@ or use the included script:
 - Roadmap: `ROADMAP.md`
 - Changelog: `CHANGELOG.md`
 - Contributing: `CONTRIBUTING.md`
+- Code of Conduct: `CODE_OF_CONDUCT.md`
+- Security: `SECURITY.md`
 
-Detailed architecture documents are available in:
+Detailed architecture and protocol documents are available in:
 
 ```
 docs/architecture/
@@ -170,9 +179,21 @@ docs/architecture/
 | M1 Serial Driver | ✅ |
 | M2 Interrupts + Timer | ✅ |
 | M3 Memory Management | ✅ |
+| M4 Scheduler + Processes | ✅ |
+| M5 System Calls + ELF Loader | ✅ |
+| M6 Event Transport + Bridge Integration + Recording | ✅ |
+| M7 Visualizer MVP, Replay Engine, Interactive Timeline | ⏳ planned |
 
 ---
 
 # License
 
-Licensed under the MIT License.
+Licensed under the [MIT License](LICENSE).
+
+---
+
+# Contact & Support
+
+- Maintainer: Dhruv Thakor ([`dhruv0525`](https://github.com/dhruv0525))
+- Repository: <https://github.com/dhruv0525/VisualOS>
+- For security issues, see the [Security Policy](SECURITY.md).
