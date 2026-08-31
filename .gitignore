@@ -8,6 +8,10 @@ kernel/build/
 # Top-level build output
 build/
 
+# Bridge (Node/TypeScript) artifacts
+bridge/node_modules/
+bridge/dist/
+
 # =========================================
 # macOS
 # =========================================

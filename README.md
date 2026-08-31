@@ -10,7 +10,8 @@ Unlike traditional hobby operating systems, VisualOS is built alongside a visual
 
 # Current Status
 
-VisualOS is currently in early kernel bring-up.
+VisualOS is in active development (Milestones M1–M6 complete; M0 kernel
+foundations through M5 formed the kernel core).
 
 ## Completed
 
@@ -36,6 +37,17 @@ VisualOS is currently in early kernel bring-up.
 - ✅ Kernel heap (first-fit `kmalloc`/`kfree` with coalescing)
 - ✅ Page fault handler (CR2/error-code diagnostics)
 - ✅ Host-compiled PMM/heap unit tests (`kernel/tests/`)
+- ✅ Process/thread model with kernel + user processes (`kernel/process/`)
+- ✅ Context switching and round-robin scheduler (`kernel/scheduler/`)
+- ✅ System call dispatch (`kernel/syscall/`) — getpid/write/exit
+- ✅ ELF loader with user-mode execution (embedded user program,
+  `kernel/process/elf_loader.c`)
+- ✅ Kernel event instrumentation: explicit-point emission, packed wire
+  envelope, bounded ring-buffer transport with checksums, sequence
+  counters, and loss/overflow observability (`kernel/events/`)
+- ✅ Bridge: wire protocol schema, streaming decoder, encoder, serial
+  demultiplexer, session recorder/manifest, and tests
+  (`bridge/`, Node `node:test`)
 
 Current kernel output (VGA console and serial):
 

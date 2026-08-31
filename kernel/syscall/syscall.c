@@ -23,6 +23,8 @@
 #include "../arch/x86/idt.h"
 #include "../drivers/serial.h"
 #include "../drivers/vga_text.h"
+#include "../events/event_emit.h"
+#include "../events/event_transport.h"
 #include "../process/process.h"
 
 /*
@@ -113,6 +115,18 @@ uint32_t syscall_dispatch(struct interrupt_frame* frame)
     const uint32_t arg1 = frame->ebx;
     const uint32_t arg2 = frame->ecx;
     const uint32_t arg3 = frame->edx;
+    uint32_t result = 0u;
+    uint32_t pid = EVENT_PID_NONE;
+    uint32_t enter_seq;
+
+    if (process_current() != NULL)
+    {
+        pid = process_current()->pid;
+    }
+
+    emit_event(MODULE_SYSCALL, SEVERITY_DEBUG, EVENT_SYSCALL_ENTER,
+               pid, number, arg1, 0u, 0u);
+    enter_seq = event_transport_sequence();
 
     switch (number)
     {
@@ -131,20 +145,32 @@ uint32_t syscall_dispatch(struct interrupt_frame* frame)
             if (buf != NULL)
             {
                 syscall_write_buffer(buf, count);
-                return count;
+                result = count;
+            }
+            else
+            {
+                result = (uint32_t)-1;
             }
 
-            return -1;
+            break;
         }
 
         case SYSCALL_GETPID:
-            return process_current()->pid;
+            result = process_current()->pid;
+            break;
 
         case SYSCALL_EXIT:
             process_exit();
-            return 0;
+            result = 0u;
+            break;
 
         default:
-            return 0;
+            result = 0u;
+            break;
     }
+
+    emit_event(MODULE_SYSCALL, SEVERITY_DEBUG, EVENT_SYSCALL_EXIT,
+               pid, number, result, 0u, enter_seq);
+
+    return result;
 }

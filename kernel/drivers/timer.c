@@ -20,7 +20,9 @@
 
 #include "../arch/x86/io.h"
 #include "../arch/x86/pic.h"
+#include "../events/event_emit.h"
 #include "../interrupts/interrupt_manager.h"
+#include "../process/process.h"
 #include "../scheduler/scheduler.h"
 
 #define PIT_CHANNEL0_DATA 0x40
@@ -32,6 +34,13 @@
 #define TIMER_IRQ      0
 #define TIMER_VECTOR   (PIC1_VECTOR_OFFSET + TIMER_IRQ)
 
+/*
+ * Emit an EVENT_INTERRUPT sample once every this many ticks (100 Hz
+ * timer => once per second). Full per-tick instrumentation would flood
+ * the ring, so the interrupt/timer signal is sampled at a bounded rate.
+ */
+#define TIMER_EVENT_INTERVAL 100u
+
 static volatile uint32_t tick_count = 0;
 
 /*
@@ -40,6 +49,18 @@ static volatile uint32_t tick_count = 0;
 static void timer_handler(void)
 {
     tick_count++;
+
+    if ((tick_count % TIMER_EVENT_INTERVAL) == 0u)
+    {
+        emit_event(MODULE_INTERRUPT, SEVERITY_DEBUG, EVENT_INTERRUPT,
+                   (process_current() != NULL) ? process_current()->pid
+                                                : EVENT_PID_NONE,
+                   TIMER_VECTOR,
+                   tick_count,
+                   0u,
+                   0u);
+    }
+
     scheduler_tick();
 }
 

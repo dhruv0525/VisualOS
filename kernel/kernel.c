@@ -22,6 +22,8 @@
 #include "drivers/serial.h"
 #include "drivers/timer.h"
 #include "drivers/vga_text.h"
+#include "events/event_emit.h"
+#include "events/event_transport.h"
 #include "lib/printf.h"
 #include "lib/string.h"
 #include "memory/heap.h"
@@ -198,9 +200,15 @@ void kernel_main(void)
     vga_initialize();
     serial_initialize();
 
+    event_transport_initialize();
+
+    /* Bind the host-compiled memory modules' event sink to the kernel
+     * event emitter so pmm/heap allocation events flow once running. */
+    event_sink = emit_event;
+
     __asm__ volatile("cli");
 
-    kprintf("VisualOS booting (M5)\n");
+    kprintf("VisualOS booting (M6)\n");
 
     strcpy(banner, "VisualOS");
     strcat(banner, " M5");
@@ -273,6 +281,12 @@ void kernel_main(void)
     kprintf("Memory verified: %u frames free after heap\n",
             pmm_free_frames());
     kprintf("Timer verified: %u total ticks\n", timer_ticks());
+
+    emit_event(MODULE_PROCESS, SEVERITY_INFO, EVENT_KERNEL_BOOT,
+               EVENT_PID_NONE, (uint32_t)(uintptr_t)_kernel_start,
+               (uint32_t)(uintptr_t)_kernel_end, timer_ticks(), 0u);
+
+    event_transport_drain_all();
 
     scheduler_start();
 }

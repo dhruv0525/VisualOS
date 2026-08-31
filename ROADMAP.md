@@ -19,33 +19,29 @@
 | M3 Paging | ✅ |
 | M3 Virtual Memory Manager | ✅ |
 | M3 Heap | ✅ |
+| M4 Process Management | ✅ |
+| M4 Context Switching | ✅ |
+| M4 Scheduler | ✅ |
+| M5 System Calls | ✅ |
+| M5 ELF Loader (embedded user program) | ✅ |
+| M6 Event Transport | ✅ |
+| M6 Bridge Integration (protocol/decoder/encoder/transport/recorder) | ✅ |
+| M6 Recording | ✅ |
 
 ---
 
 ## Upcoming
-
-### M4
-
-- Process Management
-- Context Switching
-- Scheduler
-
-### M5
-
-- System Calls
-- ELF Loader
-
-### M6
-
-- Event Transport
-- Bridge Integration
-- Recording
 
 ### M7
 
 - Visualizer MVP
 - Replay Engine
 - Interactive Timeline
+
+### M7-adjacent Bridge backlog (beyond M6 scope)
+
+- Metrics engine (`bridge/metrics/` — metric_defs, aggregator, metrics_api)
+- Session exporter / portable archives (`bridge/recorder/session_exporter.ts`)
 
 ---
 

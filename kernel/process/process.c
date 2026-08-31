@@ -23,6 +23,7 @@
 #include "../arch/x86/tss.h"
 #include "../arch/x86/gdt.h"
 #include "../scheduler/scheduler.h"
+#include "../events/event_emit.h"
 #include "../lib/string.h"
 #include "../diagnostics/panic.h"
 
@@ -243,6 +244,9 @@ uint32_t process_create(void (*entry)(void))
 
     ready_list_add(proc);
 
+    emit_event(MODULE_PROCESS, SEVERITY_INFO, EVENT_PROCESS_CREATE,
+               proc->pid, 0u, 0u, 0u, 0u);
+
     return proc->pid;
 }
 
@@ -261,6 +265,9 @@ void process_exit(void)
     proc->kernel_stack_phys = 0;
     proc->kernel_stack_size = 0;
     proc->entry_point = NULL;
+
+    emit_event(MODULE_PROCESS, SEVERITY_INFO, EVENT_PROCESS_EXIT,
+               proc->pid, proc->is_user, 0u, 0u, 0u);
 
     current_process = NULL;
 
@@ -403,6 +410,9 @@ uint32_t process_create_user(
     proc->context.eflags = 0x202;
 
     ready_list_add(proc);
+
+    emit_event(MODULE_PROCESS, SEVERITY_INFO, EVENT_PROCESS_CREATE,
+               proc->pid, 1u, entry_eip, user_stack_top, 0u);
 
     return proc->pid;
 }

@@ -75,6 +75,21 @@ Drivers
 ├── Serial (COM1)
 ├── PIT Timer
 └── Panic Handler
+    │
+    ▼
+Scheduler / Processes (M4)
+├── kernel/process/process.c — kernel + user process model
+├── kernel/scheduler/scheduler.c — context switch + round-robin
+    │
+    ▼
+System Calls (M5)
+├── kernel/syscall/syscall.c — syscall enter/exit dispatch
+    │
+    ▼
+Event Instrumentation + Transport (M6)
+├── kernel/events/event_types.h — packed wire envelope (authoritative)
+├── kernel/events/event_transport.{h,c} — ring buffer + framing + drains
+└── kernel/events/event_emit.{h,c} — emit_event / event_sink hook
 ```
 
 Hardware IRQs enter through the ISR stubs, are dispatched through the
@@ -88,7 +103,13 @@ enables paging, the VMM maps the heap region at `0x80000000` (1 MiB),
 and the heap initializes over that region.
 
 `kprintf` routes formatted diagnostics to both the VGA console and the
-serial port. The serial port is the future transport path for the Bridge.
+serial port. Instrumented events are emitted as fixed 43-byte frames
+(`KE` magic + length + packed envelope + checksum) on the same serial
+port. The kernel transport is a bounded ring buffer with non-blocking,
+ISR-safe drains (from `scheduler_tick` and the idle loop) plus a blocking
+drain at boot; overflow is reported via synthetic `transport_overflow`
+events and the stream carries a u32 sequence for loss detection. The
+wire format is documented in `docs/architecture/event-protocol.md`.
 
 ---
 
@@ -130,6 +151,33 @@ serial port. The serial port is the future transport path for the Bridge.
 - VGA Text Console
 - UART 16550 Serial
 
+## Scheduler / Processes (M4)
+
+- Process model with kernel + user processes (`kernel/process/`)
+- Context switching + round-robin scheduler (`kernel/scheduler/`)
+
+## System Calls (M5)
+
+- Syscall enter/exit dispatch (`kernel/syscall/`)
+
+## Event Transport (M6)
+
+- Packed wire envelope + framing (`kernel/events/event_types.h`)
+- Bounded ring-buffer transport, non-blocking + blocking drains,
+  sequence counting, checksums, overflow events
+  (`kernel/events/event_transport.{h,c}`)
+- Explicit-point instrumentation in boot/process/scheduler/syscall/
+  page-fault/PMM/heap/timer (§M6)
+
+## Bridge (M6, partial)
+
+- Wire schema mirror (`bridge/protocol/event_schema.ts`)
+- Streaming decoder with resync + sequence-gap detection
+  (`bridge/decoder/event_decoder.ts`)
+- Frame encoder (`bridge/encoder/event_encoder.ts`)
+- Serial demultiplexer (`bridge/transport/serial_reader.ts`)
+- Session recorder + manifest (`bridge/recorder/`, `bridge/session/`)
+
 ## Diagnostics
 
 - Kernel Panic
@@ -138,12 +186,9 @@ serial port. The serial port is the future transport path for the Bridge.
 
 # Planned Components
 
-- Scheduler
-- Processes
-- System Calls
-- Event Recorder
+- Visualizer Bridge completion (metrics engine, session exporter — Milestone 7)
 - Filesystem
-- Visualizer Bridge
+- Visualizer MVP / replay engine / interactive timeline
 
 ---
 

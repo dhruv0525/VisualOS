@@ -103,3 +103,19 @@ void serial_write_string(const char* str)
         str++;
     }
 }
+
+int serial_transmit_ready(void)
+{
+    return (serial_inb(SERIAL_LINE_STATUS) & SERIAL_LSR_THR_EMPTY) != 0;
+}
+
+int serial_write_byte_nonblocking(uint8_t byte)
+{
+    if (!serial_transmit_ready())
+    {
+        return 0;
+    }
+
+    serial_outb(SERIAL_DATA_PORT, byte);
+    return 1;
+}

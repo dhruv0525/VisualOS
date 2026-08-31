@@ -22,7 +22,9 @@
 
 #include "../arch/x86/isr.h"
 #include "../diagnostics/panic.h"
+#include "../events/event_emit.h"
 #include "../lib/printf.h"
+#include "../process/process.h"
 
 /*
  * Error code bit layout for CPU exception 14.
@@ -77,6 +79,16 @@ void page_fault_handle(struct interrupt_frame* frame)
     {
         kprintf(" in supervisor mode\n");
     }
+
+    emit_event(
+        MODULE_MEMORY,
+        SEVERITY_WARN,
+        EVENT_PAGE_FAULT,
+        (process_current() != NULL) ? process_current()->pid : EVENT_PID_NONE,
+        cr2,
+        err,
+        frame->eip,
+        0u);
 
     panic("Page fault");
 }

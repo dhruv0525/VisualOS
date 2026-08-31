@@ -71,6 +71,8 @@ C_SOURCES := \
 	process/elf_loader.c \
 	scheduler/scheduler.c \
 	syscall/syscall.c \
+	events/event_transport.c \
+	events/event_emit.c \
 	lib/string.c \
 	lib/printf.c
 
@@ -110,6 +112,8 @@ C_OBJECTS := \
 	$(OBJ_DIR)/elf_loader.o \
 	$(OBJ_DIR)/scheduler.o \
 	$(OBJ_DIR)/syscall.o \
+	$(OBJ_DIR)/event_transport.o \
+	$(OBJ_DIR)/event_emit.o \
 	$(OBJ_DIR)/string.o \
 	$(OBJ_DIR)/printf.o
 
@@ -239,6 +243,14 @@ $(OBJ_DIR)/syscall.o: syscall/syscall.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/scheduler.o: scheduler/scheduler.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/event_transport.o: events/event_transport.c
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/event_emit.o: events/event_emit.c
 	@mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 

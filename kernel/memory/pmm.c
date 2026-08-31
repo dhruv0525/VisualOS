@@ -18,7 +18,15 @@
 
 #include <stddef.h>
 
+#include "../events/event_emit.h"
 #include "../lib/string.h"
+
+/*
+ * Weak storage so this module links in host-only builds (kernel/tests)
+ * without the events subsystem; the kernel's strong definition in
+ * event_emit.c overrides it and event_sink is bound to emit_event.
+ */
+__attribute__((weak)) event_sink_fn event_sink = NULL;
 
 /*
  * A 128 KiB bitmap tracks one frame per bit, covering 4 GiB of
@@ -331,6 +339,12 @@ uint32_t pmm_alloc_frame(void)
                 pmm_next_search = 0u;
             }
 
+            if (event_sink)
+            {
+                event_sink(MODULE_MEMORY, SEVERITY_INFO, EVENT_PMM_ALLOC,
+                           EVENT_PID_NONE, frame * PMM_FRAME_SIZE, 0u, 0u, 0u);
+            }
+
             return frame * PMM_FRAME_SIZE;
         }
     }
@@ -358,6 +372,12 @@ void pmm_free_frame(uint32_t address)
     if (frame < pmm_next_search)
     {
         pmm_next_search = frame;
+    }
+
+    if (event_sink)
+    {
+        event_sink(MODULE_MEMORY, SEVERITY_INFO, EVENT_PMM_FREE,
+                   EVENT_PID_NONE, address, 0u, 0u, 0u);
     }
 }
 

@@ -37,6 +37,26 @@ The format follows Keep a Changelog.
 - `kprintf` formatting facility (`%c`/`%s`/`%d`/`%i`/`%u`/`%x`/`%X`/`%p`/`%%`)
 - UART 16550 serial driver (COM1, 115200 8N1, FIFOs enabled)
 - QEMU launch script with serial redirect (`tools/qemu-run.sh`)
+- Event instrumentation + transport: packed wire envelope and framing
+  (`kernel/events/event_types.h`), bounded non-blocking ring-buffer
+  transport with XOR checksum, sequence counter, "drop newest" overflow
+  policy and synthetic `transport_overflow` events
+  (`kernel/events/event_transport.{h,c}`, `kernel/events/event_emit.{h,c}`)
+- Instrumentation at explicit points: boot, process create/exit,
+  context switch, syscall enter/exit, page fault, PMM/heap alloc/free,
+  sampled timer/interrupt (§M6 explicit-point emission)
+- Non-blocking serial transmit helpers (`serial_transmit_ready`,
+  `serial_write_byte_nonblocking`) used by ISR-safe event drains
+- Bridge: wire schema mirroring the kernel envelope
+  (`bridge/protocol/event_schema.ts`), streaming frame decoder with
+  resync and sequence-gap detection (`bridge/decoder/event_decoder.ts`),
+  frame encoder (`bridge/encoder/event_encoder.ts`), serial stream
+  demultiplexer (`bridge/transport/serial_reader.ts`)
+- Bridge recorder: append-only session writer, reader, and manifest
+  (`bridge/recorder/session_{writer,reader}.ts`,
+  `bridge/recorder/session_manifest.ts`, `bridge/session/session_types.ts`)
+- Bridge test suite (Node `node:test`, 39 tests) plus `build`/`test`
+  scripts (`bridge/package.json`)
 - VGA text-mode console driver
 - Kernel panic subsystem
 - Multiboot2-compliant boot pipeline
@@ -55,6 +75,12 @@ The format follows Keep a Changelog.
 - Kernel boot path exercises the runtime library, `kprintf`, and serial driver.
 - Refactored kernel console output through the VGA driver.
 - Separated the Multiboot2 header into a dedicated assembly module.
+- Kernel boot now initializes the event transport, wires the event sink
+  to the serial emitter, and drains recorded boot events before the
+  scheduler starts; scheduler and idle loop perform non-blocking drains.
+- Memory allocators (PMM, heap) emit events through an optional
+  `event_sink` function-pointer hook so host unit tests compile
+  allocator sources directly without a kernel-side event dependency.
 
 ### Fixed
 

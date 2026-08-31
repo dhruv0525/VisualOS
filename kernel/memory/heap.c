@@ -17,6 +17,15 @@
 
 #include <stdint.h>
 
+#include "../events/event_emit.h"
+
+/*
+ * Weak storage so this module links in host-only builds (kernel/tests)
+ * without the events subsystem; the kernel's strong definition in
+ * event_emit.c overrides it and event_sink is bound to emit_event.
+ */
+__attribute__((weak)) event_sink_fn event_sink = NULL;
+
 /*
  * Every block is preceded by this header. Used and free blocks are
  * laid out contiguously in address order so the region can be walked
@@ -177,7 +186,18 @@ void* kmalloc(size_t size)
             b->next = NULL;
             b->in_use = 1u;
 
-            return (uint8_t*)b + sizeof(struct heap_block);
+            {
+                void* result = (uint8_t*)b + sizeof(struct heap_block);
+
+                if (event_sink)
+                {
+                    event_sink(MODULE_MEMORY, SEVERITY_DEBUG, EVENT_HEAP_ALLOC,
+                               EVENT_PID_NONE, (uint32_t)(uintptr_t)result,
+                               (uint32_t)size, 0u, 0u);
+                }
+
+                return result;
+            }
         }
 
         prev = b;
@@ -204,6 +224,12 @@ void kfree(void* ptr)
 
     b->in_use = 0u;
     heap_rebuild();
+
+    if (event_sink)
+    {
+        event_sink(MODULE_MEMORY, SEVERITY_DEBUG, EVENT_HEAP_FREE,
+                   EVENT_PID_NONE, (uint32_t)(uintptr_t)ptr, 0u, 0u, 0u);
+    }
 }
 
 size_t heap_free_space(void)
